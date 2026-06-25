@@ -36,6 +36,18 @@ docker run -d --name captcha-bot --restart unless-stopped \
     captcha-bot
 ```
 
+Instead of inline `--env` flags, you can keep your settings in a file: copy
+[`.env.example`](../.env.example) to `.env`, fill it in, and run with
+`--env-file .env` (the `.env` file is git-ignored, so your token stays local):
+
+```bash
+cp .env.example .env   # then edit .env
+docker run -d --name captcha-bot --restart unless-stopped \
+    --env-file .env \
+    -v captcha-bot-data:/srv/app/src/data \
+    captcha-bot
+```
+
 The `-v` volume persists chat configuration and allowed-user/group lists
 across rebuilds. Check status and logs:
 

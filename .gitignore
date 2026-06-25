@@ -8,3 +8,8 @@
 **/*.pkl
 **/*.log
 **/*.ignore
+
+# Local secrets / deployment config (never commit your real token)
+.env
+**/cert.pem
+**/private.key
