@@ -1,70 +1,63 @@
-# Docker configuration
+# Running TLG_JoinCaptchaBot with Docker
 
-This document lists the requirements and steps to run
-[TLG_JoinCaptchaBot](https://github.com/J-Rios/TLG_JoinCaptchaBot) in a docker
-container.
+This builds and runs the bot **from the local source tree** (your current
+branch), not from a GitHub clone. The image bundles `ffmpeg` and the
+cairo/pango libraries required by the animated `video` captcha mode.
 
 ## Pre-requisites
 
-* [docker](https://www.docker.com/products/docker-engine). If possible, install
-  it using your OS native packaging system (under Debian based systems, use
-  `apt-get install docker-ce`).
+- [Docker](https://docs.docker.com/get-docker/).
+- A Telegram bot token from [@BotFather](https://t.me/BotFather). The bot must
+  be allowed into groups and have **group privacy disabled**, otherwise it
+  cannot read group messages.
 
-* GNU Make, which should be installed on most Linux distributions by default.
+## Build
 
-## Building a new image
-
-Create a new bot on Telegram using [The BotFather](http://t.me/BotFather). Make
-sure your bot can be invited to groups and has privacy set to _disabled_.
-Without this, the bot won't be able to read messages on the group.
-
-Save the bot token. The token _should not publicly visible_ as anyone with it
-could take control of your bot instance. We'll use the token to create the
-docker image containing the bot (below).
-
-Create the docker image:
+The build context must be the **repository root** so the local source is
+copied into the image. From the repo root:
 
 ```bash
-make
+docker build -f docker/Dockerfile -t captcha-bot .
 ```
 
-The build process may take a while, depending on your computer and connection
-speeds.  Docker will indicate a successful build at the end of the process with
-something like:
+Or, from this `docker/` directory:
 
 ```bash
-Successfully built (number)
-Successfully tagged captcha-bot:latest
+make build
 ```
 
-## Running
-
-To run an instance, use the next command placing your Bot token to pass it as
-an enviroment variable:
+## Run
 
 ```bash
-docker run -d --name captcha-bot --env CAPTCHABOT_TOKEN="XXXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" --restart always captcha-bot
+docker run -d --name captcha-bot --restart unless-stopped \
+    --env CAPTCHABOT_TOKEN="XXXXXXXXX:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" \
+    --env CAPTCHABOT_OWNER="@YourUsername" \
+    -v captcha-bot-data:/srv/app/src/data \
+    captcha-bot
 ```
 
-This will start the container in the background. Use `docker ps` to check if
-the container is up and running, and `docker logs captcha-bot` to
-investigate the logs.
-
-You can also run with other environment variable. For list available
-environment variables, please check `src/settings.py`.
-
-**Note on Token security**: A little bit of paranoia never hurts! Once your
-container has been built, remove the lines from your bash history containing
-your token. This can be accomplished with the `history -d` command on
-individual lines. An easier (but coarser) approach is to run `history -c`,
-followed by `history -r`. This will clear the history buffer and re-read the
-history from disk.
-
-## Stopping the bot
-
-To stop the bot, use
+The `-v` volume persists chat configuration and allowed-user/group lists
+across rebuilds. Check status and logs:
 
 ```bash
-docker stop captcha-bot
-docker rm captcha-bot
+docker ps
+docker logs -f captcha-bot
 ```
+
+Stop and remove:
+
+```bash
+docker stop captcha-bot && docker rm captcha-bot
+```
+
+## Configuration
+
+Every `CAPTCHABOT_*` setting in [`src/settings.py`](../src/settings.py) can be
+overridden with an environment variable of the same name (env vars take
+priority over the file). Pass them with `--env` as shown above. The bot uses
+long-polling by default, so no inbound ports are required.
+
+## Token security
+
+Anyone with your bot token can control the bot. After running, clear shell
+history lines containing the token (`history -d <line>`).

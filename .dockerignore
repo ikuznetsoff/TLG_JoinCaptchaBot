@@ -1,0 +1,29 @@
+# Git
+.git
+.github
+.gitignore
+
+# Python caches
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Virtualenvs
+**/.venv/
+.venv/
+
+# Runtime / generated data (never bake into the image)
+**/data/
+**/*.log
+**/*.pkl
+**/*.ignore
+src/cert.pem
+src/private.key
+
+# Editors
+**/.vscode/
+**/.idea/
+
+# Docs / dev-only
+docker/README.md
+requirements_dev.txt

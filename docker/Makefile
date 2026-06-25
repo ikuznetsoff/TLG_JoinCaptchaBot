@@ -1,20 +1,22 @@
 
 SHELL = /bin/bash
 NAME = captcha-bot
-DOCKERFILE = Dockerfile
-
+DOCKERFILE = docker/Dockerfile
+# Build context is the repository root (one level up from this file),
+# so the image is built from the local source tree.
+CONTEXT = ..
 
 .PHONY: build force test debug
 
 build:
-	docker build -f "${DOCKERFILE}" -t "${NAME}" .
+	docker build -f "${DOCKERFILE}" -t "${NAME}" ${CONTEXT}
 
 force:
-	docker build -f "${DOCKERFILE}" -t "${NAME}" --no-cache .
+	docker build -f "${DOCKERFILE}" -t "${NAME}" --no-cache ${CONTEXT}
 
 test:
-	$(MAKE)
-	docker run -it $(NAME):latest
+	$(MAKE) build
+	docker run -it --rm $(NAME):latest
 
-debug:	test
-	docker run -it --user=root --entrypoint ${SHELL} $(NAME):latest
+debug:	build
+	docker run -it --rm --user=root --entrypoint ${SHELL} $(NAME):latest
